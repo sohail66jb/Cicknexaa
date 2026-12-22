@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ClickNexa</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src='https://libtl.com/sdk.js' data-zone='12508146' data-sdk='show_12508146'></script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#FFF1C2;--card:#FFFBEB;--line:#E5CD7A;--g:#B7860B;--gold:#8A6200;--t:#2B2100;--s:#6E5C25}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px 16px 110px}
+header{display:flex;justify-content:space-between;font-weight:700}small,.s{color:var(--s)}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.big{font-size:56px;font-weight:800;color:var(--gold);text-align:center;margin-top:18px}
+.c{text-align:center}h3{margin:0 0 8px}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:var(--g);color:#1d1500;font:700 15px system-ui;margin-top:10px;cursor:pointer;transition:.3s}
+#ad{padding:22px;font-size:19px;border-radius:18px;margin-top:20px;background:linear-gradient(135deg,#FFE27A,#E0A100);box-shadow:0 8px 20px #b7860b55}
+button:disabled,#ad:disabled{background:var(--line);color:var(--s)}
+input,select{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--t);font-size:15px}
+.row{display:flex;justify-content:space-between;text-align:center;gap:8px}.row b{display:block;font-size:22px}
+#wheel{width:200px;height:200px;border-radius:50%;margin:8px auto;transition:transform 3s cubic-bezier(.2,.8,.2,1);position:relative;background:conic-gradient(#00FF88 0 60deg,#30363D 0 120deg,#FFD700 0 180deg,#00a85a 0 240deg,#21262D 0 300deg,#b89b00 0)}
+#wheel i{position:absolute;inset:0;text-align:center;padding-top:16px;font:800 18px system-ui;font-style:normal;}
+.ptr{text-align:center;color:var(--gold)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;max-width:480px;margin:auto;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;color:var(--s);margin:0;border-radius:0;border-bottom:3px solid transparent;font-size:13px}
+nav button.on{color:var(--g);border-color:var(--g)}
+#toast{position:fixed;left:16px;right:16px;bottom:90px;max-width:448px;margin:auto;background:var(--g);color:#000;padding:12px;border-radius:10px;text-align:center;display:none}
+</style>
+</head>
+<body>
+<main>
+<header><span>💰 ClickNexa</span><small id="hi"></small></header>
+
+<section class="page on" id="home">
+ <div class="big" data-bal>0</div><div class="c s">Total earned: <span id="total">0</span></div>
+ <button id="ad">▶ Watch ad, earn 2 coins</button>
+ <div class="card row"><div><b id="ads">0</b><small>Ads today</small></div><div><b id="refs">0</b><small>Referrals</small></div></div>
+</section>
+
+<section class="page" id="earn">
+ <div class="card"><h3>Tasks</h3><div id="tasks"></div></div>
+</section>
+
+<section class="page" id="refer">
+ <div class="card c"><small>Your referral code</small><h2 id="code"></h2><div class="s">You get 10 coins, your friend gets 5.</div><button id="invite">Share invite link</button></div>
+ <div class="card"><h3>Your referrals</h3><div id="list" class="s">Invite a friend to start.</div></div>
+</section>
+
+<section class="page" id="withdraw">
+ <div class="big" data-bal>0</div><div class="c s">Minimum 100 coins = Rs 10</div>
+ <div class="card">
+  <select id="method"><option>Easypaisa</option><option>JazzCash</option><option>USDT (BEP20)</option></select>
+  <input id="num" inputmode="numeric" maxlength="11" placeholder="Mobile number (03XXXXXXXXX)">
+  <input id="name" placeholder="Account name">
+  <input id="addr" placeholder="BEP20 wallet address (0x...)" style="display:none">
+  <input id="amt" type="number" placeholder="Coins">
+  <div class="s" id="calc">0 coins = Rs 0</div>
+  <button id="req">Request withdrawal</button>
+  <details class="s" style="margin-top:10px"><summary>Withdrawal rules</summary><span id="rules"></span></details>
+ </div>
+ <div class="card"><h3>History</h3><div id="hist" class="s">No requests yet.</div></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<nav><button class="on" data-p="home">🏠<br>Home</button><button data-p="earn">💎<br>Earn</button><button data-p="refer">👥<br>Refer</button><button data-p="withdraw">💸<br>Withdraw</button></nav>
+<script>
+const API='https://YOUR-WORKER.workers.dev', BOT='Clicnexaabot', ZONE='12508146';
+const $=id=>document.getElementById(id), tg=window.Telegram.WebApp;
+tg.ready();tg.expand();
+let tm,busy=false;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tm);tm=setTimeout(()=>t.style.display='none',3000)}
+async function api(action,data){
+ try{const r=await (await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...data})})).json();
+ if(r.error){toast(r.error);return}draw(r);return r}catch(e){toast('Check your internet and try again')}}
+let C={usdtRate:280};
+function draw({u,tasks,today,cfg}){C=cfg;
+ $('ad').textContent='▶ Watch ad, earn '+C.adReward+' coins';
+ $('rules').textContent=`Minimum ${C.min} coins. One withdrawal every 24 hours. Above Rs ${C.refAbove/10} you need ${C.refNeed} referrals.`;
+ document.querySelectorAll('[data-bal]').forEach(e=>e.textContent=u.balance);
+ $('total').textContent=u.total;$('ads').textContent=u.adDay===today?u.ads:0;$('refs').textContent=u.refs;$('hi').textContent=u.name;
+ $('code').textContent='PM'+tg.initDataUnsafe.user.id;$('list').textContent=u.refs?u.refs+' friends joined':'Invite a friend to start.';
+ $('tasks').replaceChildren(...tasks.map(([n,url,c],i)=>{const b=document.createElement('button'),k='t'+i,done=u.done?.[k],open=u.opened?.[k];
+  b.textContent=done?n+' ✓':open?'Claim +'+c+': '+n:n+' +'+c;b.disabled=!!done;
+  b.onclick=async()=>{tap();if(open)return api('claim',{task:i});url.startsWith('https://t.me/')?tg.openTelegramLink(url):tg.openLink(url);api('open',{task:i})};return b}));
+ const w=Object.values(u.w||{}).reverse().slice(0,5);
+ $('hist').textContent=w.length?'':'No requests yet.';
+ w.forEach(x=>{const d=document.createElement('div');d.textContent=x.method+', '+x.amount+(x.method[0]==='U'?' USDT':' Rs')+', '+x.status;$('hist').append(d)})}
+const tap=()=>tg.HapticFeedback?.impactOccurred('light');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tap();
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));scrollTo(0,0)});
+$('ad').onclick=async()=>{tap();if(busy)return;busy=true;$('ad').disabled=true;
+ try{await window['show_'+ZONE]();if(await api('ad'))toast(C.adReward+' coins added')}catch(e){toast('Ad not available, try later')}
+ busy=false;$('ad').disabled=false};
+$('invite').onclick=()=>{tap();tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/'+BOT+'?startapp=PM'+tg.initDataUnsafe.user.id)+'&text='+encodeURIComponent('🤑 Tum bhi join karo aur free coins pao'))};
+const usdt=()=>$('method').value.startsWith('USDT');
+$('amt').oninput=()=>{const c=+$('amt').value||0;$('calc').textContent=c+' coins = '+(usdt()?(c/10/C.usdtRate).toFixed(3)+' USDT':'Rs '+c/10)};
+$('method').onchange=()=>{$('num').style.display=$('name').style.display=usdt()?'none':'';$('addr').style.display=usdt()?'':'none';$('amt').oninput()};
+$('req').onclick=async()=>{tap();$('req').disabled=true;
+ if(await api('withdraw',{method:$('method').value,account:$(usdt()?'addr':'num').value,name:$('name').value,coins:+$('amt').value}))toast('Request submitted');
+ $('req').disabled=false};
+if(tg.initData)api('init');else document.body.textContent='Please open in Telegram';
+</script>
+</body>
+</html>
