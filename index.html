@@ -2,106 +2,105 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClickNexa</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src='https://libtl.com/sdk.js' data-zone='12508146' data-sdk='show_12508146'></script>
 <style>
-:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#FFF1C2;--card:#FFFBEB;--line:#E5CD7A;--g:#B7860B;--gold:#8A6200;--t:#2B2100;--s:#6E5C25}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,sans-serif}
-main{max-width:480px;margin:auto;padding:16px 16px 110px}
-header{display:flex;justify-content:space-between;font-weight:700}small,.s{color:var(--s)}
-.page{display:none}.page.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
-.big{font-size:56px;font-weight:800;color:var(--gold);text-align:center;margin-top:18px}
-.c{text-align:center}h3{margin:0 0 8px}
-button{width:100%;padding:13px;border:0;border-radius:10px;background:var(--g);color:#1d1500;font:700 15px system-ui;margin-top:10px;cursor:pointer;transition:.3s}
-#ad{padding:22px;font-size:19px;border-radius:18px;margin-top:20px;background:linear-gradient(135deg,#FFE27A,#E0A100);box-shadow:0 8px 20px #b7860b55}
-button:disabled,#ad:disabled{background:var(--line);color:var(--s)}
-input,select{width:100%;padding:12px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--t);font-size:15px}
-.row{display:flex;justify-content:space-between;text-align:center;gap:8px}.row b{display:block;font-size:22px}
-#wheel{width:200px;height:200px;border-radius:50%;margin:8px auto;transition:transform 3s cubic-bezier(.2,.8,.2,1);position:relative;background:conic-gradient(#00FF88 0 60deg,#30363D 0 120deg,#FFD700 0 180deg,#00a85a 0 240deg,#21262D 0 300deg,#b89b00 0)}
-#wheel i{position:absolute;inset:0;text-align:center;padding-top:16px;font:800 18px system-ui;font-style:normal;}
-.ptr{text-align:center;color:var(--gold)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;max-width:480px;margin:auto;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{background:none;color:var(--s);margin:0;border-radius:0;border-bottom:3px solid transparent;font-size:13px}
-nav button.on{color:var(--g);border-color:var(--g)}
-#toast{position:fixed;left:16px;right:16px;bottom:90px;max-width:448px;margin:auto;background:var(--g);color:#000;padding:12px;border-radius:10px;text-align:center;display:none}
+*{box-sizing:border-box}body{margin:0;background:#FFF1C2;color:#2B2100;font-family:system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:14px 14px 90px}
+.card{background:#FFFBEB;border:2px solid #E5CD7A;border-radius:14px;padding:14px;margin-bottom:12px}
+button{width:100%;border:0;border-radius:10px;padding:12px;margin-top:8px;font:700 14px system-ui;background:#B7860B;color:#1d1500;cursor:pointer}
+button:disabled{background:#E8DDB8;color:#6E5C25}
+input,select,textarea{width:100%;padding:10px;margin-top:8px;border:1px solid #E5CD7A;border-radius:10px;font:15px system-ui}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;background:#FFFBEB}
+nav button{margin:0;border-radius:0;background:none;font-size:12px;padding:12px 2px}nav button.on{background:#B7860B}
+.row{display:flex;gap:10px}.row>*{flex:1}.big{font-size:34px;font-weight:800;color:#8A6200}small{color:#6E5C25;display:block}
+.pending{color:#9a5b00}.paid,.approved{color:#2f7d18}.rejected{color:#b32626}
+#coin{position:fixed;top:40%;left:0;right:0;text-align:center;font:800 32px system-ui;color:#8A6200;pointer-events:none;opacity:0}
+#coin.go{animation:up 1.5s}@keyframes up{20%{opacity:1}100%{opacity:0;transform:translateY(-90px)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top button{width:auto;margin:0;padding:9px 12px;border-radius:20px;font-size:13px}
+.top div{text-align:right}.top b,.top small{display:block}
+#ad{display:block;background:linear-gradient(180deg,#f7f8fb,#cfd3df);border:2px solid #c2a85a;border-radius:22px;padding:18px 16px;text-align:left;color:#1d2030;margin:0 0 12px}
+.adrow{display:flex;align-items:center;gap:12px}.play{flex:none;width:54px;height:54px;border-radius:50%;background:#1c1d33;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.adt{flex:1;min-width:0;font-size:18px}.adt span{display:block;font:400 13px system-ui;color:#5c6072}
+.badge{flex:none;background:#55586b;color:#fff;border-radius:12px;padding:9px 10px}
+.adfoot{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:#7a5c12}.adfoot i{flex:1;height:7px;border-radius:9px;background:#c2a85a}
+button#more{background:linear-gradient(135deg,#0b7f6f,#2563eb);color:#fff;border-radius:40px;padding:19px;font-size:18px;margin:0}
+.head{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+button#dl{width:auto;display:block;margin:0 auto 12px;padding:12px 20px;border-radius:30px;font-size:15px;background:linear-gradient(135deg,#0b7f6f,#2563eb);color:#fff;border:0}
 </style>
 </head>
 <body>
-<main>
-<header><span>💰 ClickNexa</span><small id="hi"></small></header>
-
-<section class="page on" id="home">
- <div class="big" data-bal>0</div><div class="c s">Total earned: <span id="total">0</span></div>
- <button id="ad">▶ Watch ad, earn 2 coins</button>
- <div class="card row"><div><b id="ads">0</b><small>Ads today</small></div><div><b id="refs">0</b><small>Referrals</small></div></div>
-</section>
-
-<section class="page" id="earn">
- <div class="card"><h3>Tasks</h3><div id="tasks"></div></div>
-</section>
-
-<section class="page" id="refer">
- <div class="card c"><small>Your referral code</small><h2 id="code"></h2><div class="s">You get 10 coins, your friend gets 5.</div><button id="invite">Share invite link</button></div>
- <div class="card"><h3>Your referrals</h3><div id="list" class="s">Invite a friend to start.</div></div>
-</section>
-
-<section class="page" id="withdraw">
- <div class="big" data-bal>0</div><div class="c s">Minimum 100 coins = Rs 10</div>
- <div class="card">
-  <select id="method"><option>Easypaisa</option><option>JazzCash</option><option>USDT (BEP20)</option></select>
-  <input id="num" inputmode="numeric" maxlength="11" placeholder="Mobile number (03XXXXXXXXX)">
-  <input id="name" placeholder="Account name">
-  <input id="addr" placeholder="BEP20 wallet address (0x...)" style="display:none">
-  <input id="amt" type="number" placeholder="Coins">
-  <div class="s" id="calc">0 coins = Rs 0</div>
-  <button id="req">Request withdrawal</button>
-  <details class="s" style="margin-top:10px"><summary>Withdrawal rules</summary><span id="rules"></span></details>
- </div>
- <div class="card"><h3>History</h3><div id="hist" class="s">No requests yet.</div></div>
-</section>
-</main>
-<div id="toast" role="status"></div>
-<nav><button class="on" data-p="home">🏠<br>Home</button><button data-p="earn">💎<br>Earn</button><button data-p="refer">👥<br>Refer</button><button data-p="withdraw">💸<br>Withdraw</button></nav>
+<main id="screen"><div class="card">Loading…</div></main>
+<div id="coin"></div>
+<nav id="nav"></nav>
 <script>
 const API='https://clicnexaa.dusuffugg.workers.dev', BOT='Clicnexaabot', ZONE='12508146';
-const $=id=>document.getElementById(id), tg=window.Telegram.WebApp;
-tg.ready();tg.expand();
-let tm,busy=false;
-function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tm);tm=setTimeout(()=>t.style.display='none',3000)}
+const tg=window.Telegram.WebApp, me=tg.initDataUnsafe?.user, $=id=>document.getElementById(id);
+let D, tab='home', until=0, busy=false;
+tg.ready(); tg.expand();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=h=>`<div class="card">${h}</div>`;
+const rs=c=>'Rs '+(c*D.cfg.rsPer1000/1000).toFixed(2);
+const link=()=>'https://t.me/'+BOT+'?startapp=PM'+me.id;
+function toast(m){tg.showAlert?tg.showAlert(m):alert(m)}
 async function api(action,data){
- try{const r=await (await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...data})})).json();
- if(r.error){toast(r.error);return}draw(r);return r}catch(e){toast('Check your internet and try again')}}
-let C={usdtRate:280};
-function draw({u,tasks,today,cfg}){C=cfg;
- $('ad').textContent='▶ Watch ad, earn '+C.adReward+' coins';
- $('rules').textContent=`Minimum ${C.min} coins. One withdrawal every 24 hours. Above Rs ${C.refAbove/10} you need ${C.refNeed} referrals.`;
- document.querySelectorAll('[data-bal]').forEach(e=>e.textContent=u.balance);
- $('total').textContent=u.total;$('ads').textContent=u.adDay===today?u.ads:0;$('refs').textContent=u.refs;$('hi').textContent=u.name;
- $('code').textContent='PM'+tg.initDataUnsafe.user.id;$('list').textContent=u.refs?u.refs+' friends joined':'Invite a friend to start.';
- $('tasks').replaceChildren(...tasks.map(([n,url,c],i)=>{const b=document.createElement('button'),k='t'+i,done=u.done?.[k],open=u.opened?.[k];
-  b.textContent=done?n+' ✓':open?'Claim +'+c+': '+n:n+' +'+c;b.disabled=!!done;
-  b.onclick=async()=>{tap();if(open)return api('claim',{task:i});url.startsWith('https://t.me/')?tg.openTelegramLink(url):tg.openLink(url);api('open',{task:i})};return b}));
- const w=Object.values(u.w||{}).reverse().slice(0,5);
- $('hist').textContent=w.length?'':'No requests yet.';
- w.forEach(x=>{const d=document.createElement('div');d.textContent=x.method+', '+x.amount+(x.method[0]==='U'?' USDT':' Rs')+', '+x.status;$('hist').append(d)})}
-const tap=()=>tg.HapticFeedback?.impactOccurred('light');
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tap();
- document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));scrollTo(0,0)});
-$('ad').onclick=async()=>{tap();if(busy)return;busy=true;$('ad').disabled=true;
- try{await window['show_'+ZONE]();if(await api('ad'))toast(C.adReward+' coins added')}catch(e){toast('Ad not available, try later')}
- busy=false;$('ad').disabled=false};
-$('invite').onclick=()=>{tap();tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent('https://t.me/'+BOT+'?startapp=PM'+tg.initDataUnsafe.user.id)+'&text='+encodeURIComponent('🤑 Tum bhi join karo aur free coins pao'))};
-const usdt=()=>$('method').value.startsWith('USDT');
-$('amt').oninput=()=>{const c=+$('amt').value||0;$('calc').textContent=c+' coins = '+(usdt()?(c/10/C.usdtRate).toFixed(3)+' USDT':'Rs '+c/10)};
-$('method').onchange=()=>{$('num').style.display=$('name').style.display=usdt()?'none':'';$('addr').style.display=usdt()?'':'none';$('amt').oninput()};
-$('req').onclick=async()=>{tap();$('req').disabled=true;
- if(await api('withdraw',{method:$('method').value,account:$(usdt()?'addr':'num').value,name:$('name').value,coins:+$('amt').value}))toast('Request submitted');
- $('req').disabled=false};
-if(tg.initData)api('init');else document.body.textContent='Please open in Telegram';
+ try{const r=await(await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...data})})).json();
+  if(r.error){toast(r.error);return}
+  const before=D?.u.balance; D=r; until=Date.now()+Math.max(0,(r.u.lastAd||0)+r.cfg.cooldownSec*1000-r.now); draw();
+  if(before!==undefined&&r.u.balance>before)pop(r.u.balance-before); return r
+ }catch(e){toast('Check your internet and try again')}}
+function pop(n){const c=$('coin');c.textContent='🪙 +'+n;c.classList.remove('go');void c.offsetWidth;c.classList.add('go')}
+const left=()=>Math.ceil((until-Date.now())/1000);
+function tick(){const b=$('ad');if(!b)return;const s=left();b.disabled=busy||s>0;$('sub').textContent=s>0?'Wait '+s+'s':'Complete video to earn instantly'}
+setInterval(tick,500);
+function go(t){tab=t;draw();scrollTo(0,0)}
+async function watch(){if(busy||left()>0)return;busy=true;tick();
+ try{await window['show_'+ZONE]();await api('ad')}catch(e){toast('Ad not available, try later')}
+ busy=false;tick()}
+// shrink picture before upload
+function shrink(file){return new Promise((ok,no)=>{const i=new Image(),url=URL.createObjectURL(file);
+ i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.6))};
+ i.onerror=no;i.src=url})}
+async function proof(id,btn){const f=$('f'+id).files[0];if(!f)return toast('Choose a screenshot first');btn.disabled=true;
+ try{if(await api('proof',{task:id,img:await shrink(f)}))toast('Proof submitted')}catch(e){toast('Could not read this picture')}btn.disabled=false}
+function openTask(id){const u=D.tasks[id].link;if(!u)return toast('Link will be added soon');u.startsWith('https://t.me/')?tg.openTelegramLink(u):tg.openLink(u)}
+const EXAMPLE="data:image/jpeg;base64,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";
+async function openDl(){const s=D.u.t?.t0;
+ if(busy)return;busy=true;try{await window['show_'+ZONE]()}catch(e){}busy=false;
+ if(s==='approved'||s==='pending')return; // only the ad
+ const t=D.tasks.t0,d=document.createElement('div');d.id='sheet';d.style.cssText='position:fixed;inset:0;background:#0008;overflow:auto;padding:16px;z-index:9';
+ d.innerHTML=card(`<div class="head"><span>${esc(t.name)}</span><span>🪙 ${t.coins}</span></div><button onclick="openTask('t0')">1. Open app link</button><small>2. Install the app and sign up.</small><small>3. Tap the yellow <b>Exchange 60</b> button and take a screenshot.</small><img alt="Example: yellow Exchange 60 button" style="display:block;width:180px;margin:8px auto;border-radius:8px" src="${EXAMPLE}"><small>4. Upload your screenshot:</small><input type="file" accept="image/*" id="ft0"><button onclick="sendDl(this)">Submit proof</button><button onclick="$('sheet').remove()">Close</button>`);document.body.append(d)}
+async function sendDl(btn){await proof('t0',btn);if(D.u.t?.t0==='pending')$('sheet').remove()}
+function openHelp(){const d=document.createElement('div');d.id='sheet';d.style.cssText='position:fixed;inset:0;background:#0008;overflow:auto;padding:16px;z-index:9';
+ const old=Object.entries(D.u.msgs||{}).sort().reverse().map(([k,m])=>card(`${esc(m.text)}<small>${m.reply?'Reply: '+esc(m.reply):'Waiting for reply'}</small>`)).join('');
+ d.innerHTML=card(`<b>🎧 Customer service</b><textarea id="q" rows="4" placeholder="Write your problem or suggestion"></textarea><small>Screenshot (optional)</small><input id="qf" type="file" accept="image/*"><button onclick="sendHelp(this)">Send</button><button onclick="$('sheet').remove()">Close</button>`)+old;document.body.append(d)}
+async function sendHelp(btn){const text=$('q').value.trim(),f=$('qf').files[0];if(!text)return toast('Write your message');btn.disabled=true;
+ try{if(await api('support',{text,img:f?await shrink(f):''})){$('sheet').remove();toast('Message sent')}}catch(e){toast('Could not read this picture')}btn.disabled=false}
+const usdt=()=>$('m').value[0]==='U';
+function method(){const x=usdt(),m=x?D.cfg.minUsdt:D.cfg.min;$('mob').hidden=x;$('wal').hidden=!x;$('a').placeholder='Coins (minimum '+m+')';$('minmax').textContent='Minimum '+m+' · Maximum '+D.u.balance}
+async function withdraw(btn){btn.disabled=true;
+ if(await api('withdraw',{method:$('m').value,account:$(usdt()?'wal':'num').value,name:$('nm').value,coins:+$('a').value}))toast('Request submitted');btn.disabled=false}
+function copy(btn){const i=$('link');i.select();document.execCommand('copy');btn.textContent='Copied ✓'}
+function share(){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent('Join ClickNexa and earn coins'))}
+const pages={
+ home:()=>card(`<div class="top"><button onclick="openHelp()">🎧 Customer service</button><div><b>${esc(D.u.name)}</b><small>ID: ${me.id}</small></div></div>`)+card(`<small>Your coins</small><div class="big">${D.u.balance}</div><small>${rs(D.u.balance)}</small>`)+
+  `<button id="ad" onclick="watch()"><div class="adrow"><div class="play">▶</div><div class="adt">Watch Ad<span id="sub"></span></div><div class="badge">+${D.cfg.adReward} coins</div></div><div class="adfoot"><i></i><span>${D.u.adDay===D.today?D.u.ads:0} watched today</span></div></button><button id="dl" onclick="openDl()">${D.u.t?.t0==='approved'?'✓ Sign-up done · Watch ad':D.u.t?.t0==='pending'?'⏳ Sign-up in review · Watch ad':'📲 Download and Sign Up · 🪙 '+D.tasks.t0.coins}</button><button id="more" onclick="go('tasks')">🪙 More earn coin →</button>`,
+ tasks:()=>Object.entries(D.tasks).filter(([id])=>id!=='t0').map(([id,t])=>{const s=D.u.t?.[id];
+  return card(`<div class="head"><span>${esc(t.name)}</span><span>🪙 ${t.coins}</span></div><small>${esc(t.text)}</small><small>Done ${t.used}/${t.limit} · ${Math.max(0,t.limit-t.used)} left</small>`+
+  (s==='approved'?'<b class="approved">Completed ✓</b>':s==='pending'?'<b class="pending">Pending review</b>':t.used>=t.limit?'<b>Task full</b>':
+  (s==='rejected'?'<b class="rejected">Rejected, try again</b>':'')+`<button onclick="openTask('${id}')">Open link</button><input type="file" accept="image/*" id="f${id}"><button onclick="proof('${id}',this)">Submit proof</button>`))}).join('')||card('No tasks yet.'),
+ refer:()=>card(`<b>Refer & Earn</b><input readonly id="link" value="${link()}"><button onclick="copy(this)">Copy link</button><button onclick="share()">Share</button>`)+
+  `<div class="row">${card(`<small>Total referrals</small><div class="big">${D.u.refs||0}</div>`)}${card(`<small>Total earning</small><div class="big">${D.u.refEarn||0}</div>`)}</div>`+
+  card(`<small>You get ${D.cfg.referReward} coins and your friend gets ${D.cfg.friendBonus} after your friend watches ${D.cfg.referAds} ads.</small>`),
+ withdraw:()=>card(`<b>${D.u.balance} coins · ${rs(D.u.balance)}</b><select id="m" onchange="method()"><option>Easypaisa</option><option>JazzCash</option><option>USDT (BEP20)</option></select><div id="mob"><input id="num" inputmode="numeric" maxlength="11" placeholder="Mobile number"><input id="nm" placeholder="Name"></div><input id="wal" placeholder="USDT wallet address" hidden><input id="a" type="number" placeholder="Coins (minimum ${D.cfg.min})"><button onclick="$('a').value=D.u.balance">Maximum</button><button onclick="withdraw(this)">Request withdrawal</button><small id="minmax">Minimum ${D.cfg.min} · Maximum ${D.u.balance}</small><details><summary><small style="display:inline">Withdrawal rules</small></summary><small>One withdrawal every 24 hours. Rs ${D.cfg.refRs} or more needs ${D.cfg.refNeed} referrals.</small></details>`)+
+  Object.entries(D.u.w||{}).sort().reverse().slice(0,10).map(([k,w])=>card(`${w.date} · ${w.method} · ${w.coins} coins<small>${w.amount} ${w.method[0]==='U'?'USDT':'Rs'}</small><b class="${w.status}">${w.status}</b>`)).join('')
+};
+function draw(){$('screen').innerHTML=pages[tab]();tick();
+ $('nav').innerHTML=Object.keys(pages).map(k=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}
+if(me)api('init');else $('screen').textContent='Please open in Telegram';
 </script>
 </body>
 </html>
