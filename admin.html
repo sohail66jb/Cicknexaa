@@ -1,81 +1,70 @@
 <!doctype html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClickNexa Admin</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <style>
-body{background:#0D1117}aside{background:#161B22!important;min-width:210px}.card,.table{--bs-card-bg:#21262D;--bs-table-bg:#21262D}
-.btn-go{background:#00FF88;color:#000}.nav-link{color:#fff;text-align:left}.nav-link.on{color:#00FF88}
-#login{position:fixed;inset:0;background:#0D1117;z-index:2000;display:flex;align-items:center;justify-content:center}
+*{box-sizing:border-box}body{margin:0;background:#0D1117;color:#fff;font-family:system-ui,sans-serif}
+header{padding:14px;font-weight:800;background:#161B22}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#161B22}
+nav button{background:none;color:#fff}nav button.on{background:#00FF88;color:#000}
+main{max-width:720px;margin:auto;padding:14px}
+.card{background:#21262D;border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{font-size:26px;font-weight:800}
+button{border:0;border-radius:8px;padding:10px 14px;margin:6px 6px 0 0;background:#00FF88;color:#000;font:700 14px system-ui;cursor:pointer}
+button.red{background:#ff6b6b}
+input,textarea{width:100%;padding:10px;margin-top:6px;border-radius:8px;border:1px solid #30363D;background:#0D1117;color:#fff;font:15px system-ui}
+small{color:#9aa4af;display:block}
+.shot{height:110px;border:1px dashed #555;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#9aa4af;margin-top:8px}
+img{max-width:100%;border-radius:8px;margin-top:8px}
 </style>
 </head>
 <body>
-<div id="login"><form class="card p-4" style="width:320px">
- <h5>Admin login</h5><input id="email" type="email" class="form-control my-2" placeholder="Email" required>
- <input id="pass" type="password" class="form-control mb-2" placeholder="Password" required>
- <div id="err" class="text-danger mb-2"></div><button class="btn btn-go">Log in</button></form></div>
-<header class="d-flex gap-3 align-items-center p-3">
- <button class="btn btn-outline-light d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#side">☰</button>
- <b class="me-auto">⚙️ ClickNexa Admin</b>
- <label class="form-check form-switch m-0"><input id="auto" type="checkbox" class="form-check-input"> Auto</label>
- <button id="out" class="btn btn-sm btn-outline-danger">Logout</button>
-</header>
-<div class="d-lg-flex">
- <aside id="side" class="offcanvas-lg offcanvas-start"><nav class="nav flex-column p-3 w-100">
-  <button class="nav-link on" data-p="dash">Dashboard</button><button class="nav-link" data-p="users">Users</button>
-  <button class="nav-link" data-p="wd">Withdrawals</button><button class="nav-link" data-p="set">Settings</button></nav></aside>
- <main class="flex-grow-1 p-3" style="min-width:0">
-  <input id="q" class="form-control mb-3" placeholder="Search name or ID" hidden>
-  <select id="st" class="form-select mb-3" hidden><option>pending</option><option>paid</option><option>rejected</option><option>all</option></select>
-  <div id="view"></div>
- </main>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<header>⚙️ ClickNexa Admin</header>
+<main id="login"><form class="card"><input id="email" type="email" placeholder="Email" required><input id="pass" type="password" placeholder="Password" required><button>Log in</button><small id="err"></small></form></main>
+<nav id="nav" hidden></nav>
+<main id="view"></main>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script>
 const API='https://clicnexaa.dusuffugg.workers.dev';
 firebase.initializeApp({apiKey:'AIzaSyBmAKbTc27SXWPQyHKD0kF-ttM6Rq90jjQ',authDomain:'clicadd.firebaseapp.com',projectId:'clicadd'});
 const auth=firebase.auth(),$=id=>document.getElementById(id);
-let D,page='dash';
-// el() uses textContent only, so user text is never run as HTML
-function el(tag,cls,...kids){const e=document.createElement(tag);e.className=cls;e.append(...kids);return e}
-const btn=(t,fn,c='btn-go')=>{const b=el('button','btn btn-sm me-1 mb-1 '+c,t);b.onclick=fn;return b};
+let D,tab='Dashboard',q='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=h=>`<div class="card">${h}</div>`;
+const btn=(t,fn,c='')=>`<button class="${c}" onclick="${fn}">${t}</button>`;
+const LABEL={adReward:'Coins per ad',cooldownSec:'Seconds between ads',rsPer1000:'Rupees per 1000 coins',min:'Minimum withdrawal coins',minUsdt:'Minimum USDT withdrawal coins',usdtRate:'Rupees per 1 USDT',referReward:'Referral coins',friendBonus:'Friend bonus coins',referAds:'Ads friend must watch',refRs:'Referrals needed from this amount (Rs)',refNeed:'Referrals needed'};
 async function call(op,data){
  try{const r=await(await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'admin',op,idToken:await auth.currentUser.getIdToken(),...data})})).json();
- if(r.error){alert(r.error);if(r.error==='Not allowed')auth.signOut();return}D=r;render()}catch(e){alert('Connection failed')}}
-const table=(head,rows)=>el('div','table-responsive',el('table','table',el('tr','',...head.map(h=>el('th','',h))),...rows.map(r=>el('tr','',...r.map(c=>el('td','',c))))));
-function render(){
- if(!D)return;$('q').hidden=page!=='users';$('st').hidden=page!=='wd';
- const users=Object.entries(D.users),wds=users.flatMap(([id,u])=>Object.entries(u.w||{}).map(([wid,w])=>({id,wid,u,...w})));
- const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0),v=$('view');
- if(page==='dash'){
-  const cards=[['Total users',users.length],['New today',users.filter(([,u])=>u.joined===D.today).length],['Coins in balances',sum(users,([,u])=>u.balance)],['Ads today',sum(users,([,u])=>u.adDay===D.today?u.ads:0)],['Pending withdrawals',wds.filter(w=>w.status==='pending').length],['Total paid (Rs value)',sum(wds.filter(w=>w.status==='paid'),w=>w.coins/10)]];
-  v.replaceChildren(el('div','row g-3',...cards.map(([t,n])=>el('div','col-6 col-md-4',el('div','card p-3',el('small','text-secondary',t),el('h3','',String(n)))))));
- }else if(page==='users'){
-  const q=$('q').value.toLowerCase();
-  v.replaceChildren(table(['User','Balance','Actions'],users.filter(([id,u])=>(id+' '+u.name).toLowerCase().includes(q)).slice(0,100).map(([id,u])=>[u.name+' ('+id+')'+(u.banned?' 🚫':''),u.balance,el('div','',
-   btn('Details',()=>alert(`Name: ${u.name}\nJoined: ${u.joined||'-'}\nTotal earned: ${u.total}\nReferrals: ${u.refs}\nReferred by: ${u.referredBy||'-'}\nWithdrawals: ${Object.keys(u.w||{}).length}`)),
-   btn('Coins',()=>{const amount=Number(prompt('Coins to add (use minus to deduct)'));if(!amount)return;const reason=prompt('Reason');if(reason&&confirm(`Change ${u.name} by ${amount} coins?`))call('coins',{id,amount,reason})}),
-   btn(u.banned?'Unban':'Ban',()=>{if(confirm((u.banned?'Unban ':'Ban ')+u.name+'?'))call('ban',{id,value:!u.banned})},'btn-outline-danger'))])));
- }else if(page==='wd'){
-  const f=$('st').value;
-  v.replaceChildren(table(['User','Payment','Amount','Status'],wds.filter(w=>f==='all'||w.status===f).sort((a,b)=>b.wid.localeCompare(a.wid)).map(w=>{
-   const money=w.amount+(w.method[0]==='U'?' USDT':' Rs'),act=(op,t)=>()=>{if(confirm(`${t} ${money} for ${w.u.name}?`))call(op,{id:w.id,wid:w.wid})};
-   return [w.u.name+' ('+w.id+'), refs '+w.u.refs,el('div','',el('div','',w.method+' '+(w.accountName||'')),el('code','text-break',w.account),btn('Copy',()=>navigator.clipboard.writeText(w.account),'btn-outline-light')),money,
-    w.status==='pending'?el('div','',btn('Mark paid',act('paid','Mark paid')),btn('Reject',act('reject','Reject and refund'),'btn-danger')):w.status]})));
- }else{
-  const inputs={};const rows=Object.entries(D.settings).map(([k,val])=>{const i=el('input','form-control mb-2');i.type='number';i.value=val;inputs[k]=i;return el('label','d-block',k,i)});
-  v.replaceChildren(...rows,btn('Save settings',()=>{if(confirm('Save settings?'))call('settings',{values:Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,Number(i.value)]))})}));
- }
-}
-document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{page=b.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));bootstrap.Offcanvas.getInstance($('side'))?.hide();render()});
-$('q').oninput=$('st').onchange=render;
+  if(r.error){alert(r.error);return}
+  if(op!=='image'){D=r;draw()}return r}catch(e){alert('Connection failed')}}
+function go(t){tab=t;draw()}
+async function show(key,el){el.disabled=true;const r=await call('image',{key});if(r?.img?.startsWith('data:image/jpeg;base64,')){const i=new Image();i.src=r.img;el.replaceWith(i)}else el.textContent='No picture'}
+function change(op,id){const amount=Number(prompt((op==='coins'?'Coins':'Referrals')+' to add (minus to remove)'));if(amount&&confirm('Change by '+amount+'?'))call(op,{id,amount})}
+function ask(text,op,data){if(confirm(text))call(op,data)}
+function saveTask(tid){const v=k=>$(k+tid).value;call('saveTask',{tid,task:{name:v('n'),link:v('k'),text:v('x'),coins:+v('c'),limit:+v('l')}}).then(r=>r&&alert('Saved'))}
+function reply(key){call('reply',{key,text:$('r'+key).value})}
+function saveSet(){if(confirm('Save settings?'))call('settings',{values:Object.fromEntries(Object.keys(LABEL).map(k=>[k,+$('s'+k).value]))}).then(r=>r&&alert('Saved'))}
+const users=()=>Object.entries(D.users);
+const wds=()=>users().flatMap(([id,u])=>Object.entries(u.w||{}).map(([wid,w])=>({id,wid,u,...w}))).sort((a,b)=>b.wid.localeCompare(a.wid));
+function userList(){return users().filter(([id,u])=>(id+' '+u.name).toLowerCase().includes(q.toLowerCase())).slice(0,50).map(([id,u])=>{const ads=u.adDay===D.today?u.ads:0;
+ return card(`<b>${esc(u.name)}</b> (${id}) ${u.banned?'🚫':''}<small>Coins ${u.balance} · Referrals ${u.refs||0} · Ads today ${ads}${ads>200?' · ⚠️ Check this user':''}</small>`+btn('Coins',`change('coins','${id}')`)+btn('Referrals',`change('refs','${id}')`)+btn(u.banned?'Unban':'Ban',`ask('Are you sure?','ban',{id:'${id}',value:${!u.banned}})`,'red'))}).join('')}
+const pages={
+ Dashboard:()=>'<div class="grid">'+[['Total users',users().length],['New today',users().filter(([i,u])=>u.joined===D.today).length],['Coins in balances',users().reduce((n,[i,u])=>n+u.balance,0)],['Ads today',users().reduce((n,[i,u])=>n+(u.adDay===D.today?u.ads:0),0)],['Pending withdrawals',wds().filter(w=>w.status==='pending').length],['Pending proofs',Object.keys(D.proofs).length],['Support messages',Object.keys(D.support).length],['Total paid Rs',wds().filter(w=>w.status==='paid').reduce((n,w)=>n+(w.rs??w.coins/10),0).toFixed(2)]].map(([t,n])=>card(`<small>${t}</small><div class="big">${n}</div>`)).join('')+'</div>',
+ Users:()=>`<input placeholder="Search name or ID" value="${esc(q)}" oninput="q=this.value;$('list').innerHTML=userList()"><div id="list">${userList()}</div>`,
+ Withdrawals:()=>wds().slice(0,100).map(w=>card(`<b>${esc(w.u.name)}</b> (${w.id}) · ${w.method}<small>${esc(w.account)} ${esc(w.accountName)}</small><small>${w.coins} coins · ${w.amount} ${w.method[0]==='U'?'USDT':'Rs'} · ${w.status}</small>`+
+  (w.status==='pending'?btn('Copy',`navigator.clipboard.writeText('${esc(w.account)}')`)+btn('Mark paid',`ask('Money sent?','paid',{id:'${w.id}',wid:'${w.wid}'})`)+btn('Reject',`ask('Reject and refund?','reject',{id:'${w.id}',wid:'${w.wid}'})`,'red'):''))).join('')||card('No withdrawals.'),
+ Proofs:()=>Object.entries(D.proofs).map(([k,p])=>card(`<b>${esc(p.name)}</b> (${p.uid})<small>${esc(D.tasks[p.tid]?.name)} · ${p.date}</small>`+btn('View screenshot',`show('${k}',this)`)+btn('Approve',`ask('Approve and give coins?','approve',{key:'${k}'})`)+btn('Reject',`ask('Reject this proof?','deny',{key:'${k}'})`,'red'))).join('')||card('No pending proofs.'),
+ Tasks:()=>Object.entries(D.tasks).map(([id,t])=>card(`<small>Name</small><input id="n${id}" value="${esc(t.name)}"><small>Link</small><input id="k${id}" value="${esc(t.link)}" placeholder="https://"><small>Instructions</small><textarea id="x${id}">${esc(t.text)}</textarea><small>Coins</small><input id="c${id}" type="number" value="${t.coins}"><small>How many users (done ${t.used})</small><input id="l${id}" type="number" value="${t.limit}">`+btn('Save',`saveTask('${id}')`)+btn('Delete',`ask('Delete this task?','deleteTask',{tid:'${id}'})`,'red'))).join('')+btn('+ Add task',`call('saveTask',{task:{name:'New task',coins:500,limit:20}})`),
+ Support:()=>Object.entries(D.support).map(([k,m])=>card(`<b>${esc(m.name)}</b> (${m.uid})<div>${esc(m.text)}</div>`+(m.img?btn('View screenshot',`show('${k}',this)`):'')+`<textarea id="r${k}" placeholder="Write reply"></textarea>`+btn('Send reply',`reply('${k}')`))).join('')||card('No messages.'),
+ Settings:()=>card(Object.entries(LABEL).map(([k,l])=>`<small>${l}</small><input id="s${k}" type="number" step="any" value="${D.cfg[k]}">`).join('')+btn('Save settings','saveSet()'))
+};
+function draw(){if(!D)return;$('view').innerHTML=pages[tab]();$('nav').hidden=false;
+ $('nav').innerHTML=Object.keys(pages).map(k=>btn(k,`go('${k}')`,k===tab?'on':'')).join('')+btn('↻',`call('data')`)+btn('Logout','auth.signOut().then(()=>location.reload())','red')}
 document.querySelector('form').onsubmit=async e=>{e.preventDefault();$('err').textContent='';try{await auth.signInWithEmailAndPassword($('email').value,$('pass').value)}catch(x){$('err').textContent='Invalid credentials'}};
-$('out').onclick=()=>auth.signOut().then(()=>location.reload());
-auth.onAuthStateChanged(u=>{$('login').style.display=u?'none':'flex';if(u)call('data')});
-setInterval(()=>{if($('auto').checked&&auth.currentUser&&page!=='set')call('data')},30000);
+auth.onAuthStateChanged(u=>{$('login').hidden=!!u;if(u)call('data')});
 </script>
 </body>
 </html>
